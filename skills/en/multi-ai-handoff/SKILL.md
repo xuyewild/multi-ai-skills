@@ -75,7 +75,7 @@ N originality 0–4 | K condition coupling 0–4 | A uncertainty 0–3 | F cost 
 - A long input is not a hard one. Once the design is settled, compilation and tidying drop back to a low tier.
 - Leave one line for every delegation: `unit | S | tier | reason`. Which model was actually used is whatever the interface shows. The model's own claim is not evidence.
 
-For details and the tier agent definitions, see [references/tiering.md](references/tiering.md).
+For details, Claude Code tier agent definitions, and the T3 Code (Antigravity + Codex) routing table, see [references/tiering.md](references/tiering.md).
 
 ## 5. Paid actions
 

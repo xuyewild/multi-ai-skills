@@ -29,6 +29,26 @@ Score each unit of work that can be accepted on its own, once:
 
 `templates/tier-agents/` holds the definition files for these five subagents. Put them in the project's `.claude/agents/` and they are ready to use.
 
+## Assigning a tier (T3 Code: Antigravity / Gemini lead + Codex execution)
+
+When running both Antigravity (Gemini) and Codex inside T3 Code, let **Gemini hold the big picture and gatekeep** while **Codex handles concrete execution**, passing the exact model and reasoning effort for each unit through `delegate_task`:
+
+| S | Tier | T3 route (Provider · model · thinking) | Typical work |
+|---|---|---|---|
+| — | Script | No model (local script) | Hashing, format checks, file diffs, batch tidying |
+| ≤ 1 | tier-light | `codex` · `gpt-6.2-sol` · `low` | Extract lists, dedupe, small tweaks, mechanical pre-checks |
+| 2–7 | tier-standard | `codex` · `gpt-6.2-sol` · `medium` | Settled-solution feature code, components, routine scripts |
+| 8–12 | tier-complex | `codex` · `gpt-6.2-sol` · `high` | Multi-file refactors, complex state/APIs, constrained builds |
+| 13–17 | tier-design | Lead `antigravity` · `Orchestrator (Neon)` (or `gemini-4-neon` · `medium`/`high`) | Architecture, visual/aesthetic gatekeeping, story/storyboard decisions, cross-unit acceptance |
+| ≥ 18 | tier-deep | Engineering: `codex` · `gpt-6.2-sol` · `xhigh`; Architecture/creative: `antigravity` · `gemini-4-carbon` · `high` or `gemini-4-neon` · `xhigh` | Located major hard problem after ruling out non-reasoning causes |
+
+T3 Code notes:
+
+- **Default lead to `Orchestrator (Neon)`**: dynamically keeps planning on Neon and hands light steps to Hydrogen inside one session, burning far less quota than pinning `high` everywhere.
+- **Adjust dynamically**: use `t3_thread_configure` when the lead thread itself needs a tier change, and set `reasoningEffort` / `thought_level` explicitly in `delegate_task`'s `target.options`.
+- **Keep quota pools isolated**: when standalone `claudeAgent` (Claude Code) is not signed in, do not route Claude reviews through `antigravity` (that drains the shared Google Antigravity pool); delegate independent reviews to a fresh `codex` context instead.
+- **Cut long lead threads**: once a lead thread grows past ~400–600 items or finishes a major milestone, write the current state back to project memory and hand off to a fresh thread so long history does not snowball token burn.
+
 ## A few lessons
 
 - **Give core creative work straight to a high tier.** No need to let a low tier fail first.

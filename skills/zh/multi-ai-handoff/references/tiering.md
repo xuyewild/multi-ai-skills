@@ -29,6 +29,26 @@
 
 `templates/tier-agents/` 里有这五个子 agent 的定义文件，放进项目的 `.claude/agents/` 就能用。
 
+## 派档（T3 Code：Antigravity / Gemini 总控 + Codex 执行为例）
+
+在 T3 Code 里同时挂了 Antigravity（Gemini）和 Codex 时，可以让 **Gemini 坐镇大面把关、Codex 干具体执行活**，并用 `delegate_task` 在派单时直接指定每个单元的模型与思考强度：
+
+| S | 档位 | T3 路由（Provider · 模型 · 思考） | 典型活 |
+|---|---|---|---|
+| — | 脚本 | 不用模型（本地脚本） | 哈希、格式校验、文件比对、批量整理 |
+| ≤ 1 | tier-light | `codex` · `gpt-6.2-sol` · `low` | 清单提取、去重、单点微调、复核前机械核对 |
+| 2–7 | tier-standard | `codex` · `gpt-6.2-sol` · `medium` | 方案已定的常规编码、组件开发、普通脚本 |
+| 8–12 | tier-complex | `codex` · `gpt-6.2-sol` · `high` | 多文件联动重构、复杂状态/接口、强约束实现 |
+| 13–17 | tier-design | 总控 `antigravity` · `Orchestrator (Neon)`（或 `gemini-4-neon` · `medium`/`high`） | 核心架构、视觉/审美把关、剧情/分镜决策、跨单元验收 |
+| ≥ 18 | tier-deep | 工程疑难 `codex` · `gpt-6.2-sol` · `xhigh`；架构/创作疑难 `antigravity` · `gemini-4-carbon` · `high` 或 `gemini-4-neon` · `xhigh` | 已定位、排除非推理原因后的重大疑难 |
+
+T3 Code 实战补充：
+
+- **默认总控选 `Orchestrator (Neon)`**：会话内自动把高难规划留给 Neon、常规轻步骤下放给 Hydrogen，比全程锁死 `high` 省额度。
+- **主线程动态调档**：遇到明确需要升降强度的阶段，总控可通过 `t3_thread_configure` 调整本线程模型或思考强度；派子任务一律在 `delegate_task` 的 `target.options` 中显式写入 `reasoningEffort` / `thought_level`。
+- **额度池隔离**：本地独立 `claudeAgent`（Claude Code）未认证前，不要通过 `antigravity` 通道调用 Claude 复审（会扣 Google Antigravity 共享额度池），改派独立上下文的 `codex` 复核。
+- **防长线程滚雪球**：主线程累计超过约 400–600 items 或走完一个大阶段时，把当前状态写回项目记忆文件后开新线程接力，避免每轮携带数千条历史上下文重复烧额度。
+
 ## 几条经验
 
 - **核心创作直接给高档**，不必先让低档失败一次。
