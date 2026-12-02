@@ -75,7 +75,7 @@ N 原创性 0–4｜K 条件耦合 0–4｜A 不确定性 0–3｜F 出错返工
 - 输入长不等于难；设计定稿后，编译和整理回落低档。
 - 每次委派留一行：`单元｜S｜档位｜理由`。实际用了哪个模型以界面为准，模型自述不算证据。
 
-细则和分档 agent 定义见 [references/tiering.md](references/tiering.md)。
+细则、Claude Code 分档 agent 定义及 T3 Code（Antigravity + Codex）路由表见 [references/tiering.md](references/tiering.md)。
 
 ## 5. 付费动作
 
